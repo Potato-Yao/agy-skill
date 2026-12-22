@@ -1,7 +1,24 @@
-# `agy-run.sh` & `agy` CLI Reference
+# `agy-run` & `agy` CLI Reference
 
-Detailed reference for [scripts/agy-run.sh](../scripts/agy-run.sh) and the
-underlying `agy` headless CLI flags it packages.
+[scripts/agy-run.sh](../scripts/agy-run.sh) (Bash) and
+[scripts/agy-run.ps1](../scripts/agy-run.ps1) (Windows PowerShell 5.1 or PowerShell 7)
+share the options and environment variables below.
+
+## Windows / PowerShell
+
+```powershell
+$AGY_RUN = 'C:\path to skill\scripts\agy-run.ps1'
+$env:AGY_BIN = 'C:\Tools\agy.exe'  # Optional if agy.exe is on PATH
+& $AGY_RUN --check
+& $AGY_RUN -C 'C:\work\my repo' -t review --staged -o json 'Review staged changes.'
+& $AGY_RUN --raw -f '.\prompt.txt' '--' --custom-flag value
+'{"type":"user","message":"Summarize the repo layout"}' | & $AGY_RUN --raw --input-format stream-json
+```
+
+- Use `&` to invoke the script, not dot-sourcing. Check `$LASTEXITCODE` for the result.
+- Quote `'--'` when calling from PowerShell; otherwise the shell consumes the separator. `-C` selects the workspace; lowercase `-c` continues a conversation.
+- Use UTF-8 prompt files or single-quoted here-strings for multiline text. Prompt files are read relative to the caller before changing directories.
+- Git for Windows is needed for diff options. Windows limits a native command line to about 32K characters, including the prompt and diff even with `-f`. For large reviews, omit `--diff` and ask `agy` to inspect changes in `-C` directly.
 
 ## Complete Wrapper Options
 
@@ -82,7 +99,7 @@ Mutually exclusive: cannot combine `-c` and `-r`.
 ### Utilities & Passthrough
 | Flag | Behavior |
 | :--- | :--- |
-| `--dry-run` | Prints shell-quoted command (with `cd <cwd> &&` if `-C` is set) to `stdout` and exits `0` |
+| `--dry-run` | Prints a shell-quoted preview (`cd` in Bash or `Set-Location` in PowerShell for `-C`) to `stdout` and exits `0` |
 | `--check` | Checks whether `AGY_BIN` resolves to an executable; exits `0` or `127` |
 | `-- ARGS...` | Forwards all trailing arguments verbatim to `agy` |
 

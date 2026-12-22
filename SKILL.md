@@ -2,21 +2,37 @@
 name: agy-cli
 description: >-
   Delegate technical discussions, architecture planning, code review, debugging,
-  and coding tasks to the Google Antigravity CLI (`agy`) via a packaged Bash
-  wrapper (`scripts/agy-run.sh`). Use when the user asks to consult, review with,
+  and coding tasks to the Google Antigravity CLI (`agy`) via the bundled Bash
+  or Windows PowerShell wrapper. Use when the user asks to consult, review with,
   debug with, or delegate implementation work to `agy` / Antigravity, or when a
   second model/agent opinion is useful.
 ---
 
 # Antigravity CLI (`agy-cli`) Delegation Skill
 
-Use [scripts/agy-run.sh](./scripts/agy-run.sh) to invoke `agy` non-interactively
-(headless print mode) from another agent harness. The wrapper packages `-p`,
-`--mode`, `--effort`, `--model`, session resumption, git diffs, and workspace
-flags while keeping `stdout` clean for parsing.
+Invoke `agy` in headless print mode. Resolve `AGY_RUN` relative to this
+`SKILL.md`, not the target repository. Choose the wrapper for the calling shell:
 
-> Resolve the script path relative to this `SKILL.md` directory (referred to below
-> as `AGY_RUN`, e.g., `<skill-dir>/scripts/agy-run.sh`).
+- **Bash (Linux/macOS):** [scripts/agy-run.sh](./scripts/agy-run.sh). Use `"$AGY_RUN"` as in the recipes below.
+- **Windows PowerShell 5.1 or PowerShell 7:** [scripts/agy-run.ps1](./scripts/agy-run.ps1). Use `& $AGY_RUN` with the same flags. No Bash or WSL required.
+
+### Windows quick start
+
+```powershell
+$AGY_RUN = 'C:\path to skill\scripts\agy-run.ps1'
+& $AGY_RUN --check
+& $AGY_RUN -t review -C $PWD.Path --diff --effort high 'Review the working tree.'
+
+# Use a single-quoted here-string instead of a Bash heredoc.
+@'
+Plan a migration from SQLite to Postgres.
+Include rollback steps and tests.
+'@ | & $AGY_RUN -t plan -C $PWD.Path
+```
+
+Put `agy.exe` on `PATH` or set `$env:AGY_BIN` to its full path. Quote the
+passthrough separator in PowerShell (`'--'`). From `cmd.exe`, invoke the script
+with `powershell.exe -NoProfile -File "C:\path to skill\scripts\agy-run.ps1" --check`.
 
 ## 1. Choose the Right Task Profile
 
